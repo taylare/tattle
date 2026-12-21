@@ -1,0 +1,36 @@
+# Runs every test twice on each push: with the in-memory stand-in, then with real MongoDB
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B verify
+
+      # Change streams only work on a replica set, so a single server is set up as a set of one
+      - name: Start MongoDB
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8 --replSet rs0
+          for attempt in $(seq 30); do
+            docker exec mongo mongosh --quiet --eval 'db.runCommand({ ping: 1 })' && break
+            sleep 1
+          done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "localhost:27017" }] })'
+      - name: Test against MongoDB
+        run: mvn -B test
+        env:
+          TATTLE_TEST_MONGODB_URI: mongodb://localhost:27017/tattle?replicaSet=rs0
