@@ -361,25 +361,35 @@ function disconnect() {
 
 const scenarioButtons = [...document.querySelectorAll('[data-scenario]')];
 
-async function playScenario(scenario) {
-    scenarioButtons.forEach((button) => { button.disabled = true; });
-    byId('outcome').textContent = 'Swiping the card...';
+async function playScenario(button) {
+    scenarioButtons.forEach((other) => { other.disabled = true; });
+    button.classList.add('busy');
+    byId('outcome').textContent = '';
+    const run = openReveal();
     try {
         // The visitor asked for this one, so let its alert open even if they were reading another
         state.visitorChose = false;
-        const result = await getJson(`/api/scenarios/${scenario}`, { method: 'POST' });
-        byId('outcome').textContent = result.riskLevel === 'ALERT'
-            ? `Caught. ${result.cardholder}'s card scored ${result.riskScore}, and the full story is under "Told on".`
-            : `That scored ${result.riskScore}. Odd, but people do buy sofas, so Tattle kept quiet.`;
+        const result = await getJson(`/api/scenarios/${button.dataset.scenario}`, { method: 'POST' });
+        await playVerdict(run, result);
     } catch (problem) {
+        closeReveal();
         byId('outcome').textContent = problem.message;
     } finally {
-        // Matches the pause the server enforces between scenarios
-        setTimeout(() => scenarioButtons.forEach((button) => { button.disabled = false; }), 3000);
+        button.classList.remove('busy');
+        // The server pauses between scenarios, and the sequence takes at least that long
+        scenarioButtons.forEach((other) => { other.disabled = false; });
     }
 }
 
-scenarioButtons.forEach((button) => button.addEventListener('click', () => playScenario(button.dataset.scenario)));
+/** Redraws the newest route once nothing is covering the map. */
+function replayRoute() {
+    const shown = state.alerts.find((alert) => alert.id === state.selectedId);
+    if (shown) {
+        drawRoute(shown);
+    }
+}
+
+scenarioButtons.forEach((button) => button.addEventListener('click', () => playScenario(button)));
 
 /* Start */
 

@@ -13,7 +13,11 @@
 <body>
 <div class="hero">
     <header class="wrap top">
-        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34">Tattle</a>
+        <a class="brand" href="/"><svg class="mascot" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+                    <path class="body" d="M14 6h36a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H31L17 60V48h-3A10 10 0 0 1 4 38V16A10 10 0 0 1 14 6z"/>
+                    <circle class="eye" cx="21" cy="27" r="8"/><circle class="eye" cx="43" cy="27" r="8"/>
+                    <g class="pupils"><circle cx="21" cy="27" r="4"/><circle cx="43" cy="27" r="4"/></g>
+                </svg>Tattle</a>
         <nav aria-label="Sections">
             <a href="#alerts">Alerts</a>
             <a href="#rules">Rules</a>
@@ -33,10 +37,29 @@
                 <button type="button" data-scenario="CARD_TESTING">Test a stolen card</button>
                 <button type="button" data-scenario="BIG_PURCHASE">Just buy a sofa</button>
             </div>
-            <p class="outcome" id="outcome" role="status"></p>
+            <p class="outcome" id="outcome" role="alert"></p>
         </div>
 
         <figure class="map">
+            <div class="reveal" id="reveal" data-stage="swiping" hidden>
+                <button type="button" class="reveal-close" id="revealClose" aria-label="Close">&times;</button>
+                <div class="swipe" aria-hidden="true"><i class="swipe-card"></i><i class="swipe-slot"></i></div>
+                <svg class="mascot reveal-face" viewBox="0 0 64 64" width="92" height="92" aria-hidden="true">
+                    <path class="body" d="M14 6h36a10 10 0 0 1 10 10v22a10 10 0 0 1-10 10H31L17 60V48h-3A10 10 0 0 1 4 38V16A10 10 0 0 1 14 6z"/>
+                    <circle class="eye" cx="21" cy="27" r="8"/><circle class="eye" cx="43" cy="27" r="8"/>
+                    <g class="pupils"><circle cx="21" cy="27" r="4"/><circle cx="43" cy="27" r="4"/></g>
+                </svg>
+                <p class="reveal-status" id="revealStatus" role="status"></p>
+                <ul class="checks" id="checks">
+                    <li data-rule="IMPOSSIBLE_TRAVEL"><i></i><span>Impossible travel</span><b></b></li>
+                    <li data-rule="SPENDING_SPIKE"><i></i><span>Spending spike</span><b></b></li>
+                    <li data-rule="RAPID_REPEATS"><i></i><span>Rapid repeats</span><b></b></li>
+                </ul>
+                <div class="meter" aria-hidden="true"><span id="meterFill"></span></div>
+                <p class="reveal-score"><strong id="revealScore">0</strong> points, alerts start at 60</p>
+                <p class="stamp" id="stamp"></p>
+                <button type="button" class="reveal-more" id="revealMore">See the evidence</button>
+            </div>
             <svg id="map" viewBox="0 0 360 138" role="img" aria-label="World map showing where cards are being used">
                 <path id="land" d=""/>
                 <g id="routes"></g>
@@ -116,5 +139,6 @@
 
 <script src="/land.js"></script>
 <script src="/tattle.js"></script>
+<script src="/reveal.js"></script>
 </body>
 </html>
