@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tattle: fraud alerts that explain themselves</title>
+    <meta name="description" content="Scores simulated card payments live and explains every alert. Built with Java, Spring Boot and MongoDB.">
+    <meta name="theme-color" content="#47126b">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/tattle.css">
+</head>
+<body>
+<div class="hero">
+    <header class="wrap top">
+        <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34">Tattle</a>
+        <nav aria-label="Sections">
+            <a href="#alerts">Alerts</a>
+            <a href="#rules">Rules</a>
+            <a href="#api">API</a>
+        </nav>
+        <span class="connection" id="connection" data-state="connecting" role="status">Connecting</span>
+    </header>
+
+    <div class="wrap stage">
+        <div class="pitch">
+            <h1><span class="psst">Psst.</span> <span id="headline" aria-live="polite">Somebody is about to do something silly with a card.</span></h1>
+            <p>Tattle checks made-up card payments as they happen, then tells you exactly why one looks wrong.</p>
+
+            <h2 id="trouble">Cause some trouble</h2>
+            <div class="scenarios" role="group" aria-labelledby="trouble">
+                <button type="button" data-scenario="TWO_PLACES">Be in two places</button>
+                <button type="button" data-scenario="CARD_TESTING">Test a stolen card</button>
+                <button type="button" data-scenario="BIG_PURCHASE">Just buy a sofa</button>
+            </div>
+            <p class="outcome" id="outcome" role="status"></p>
+        </div>
+
+        <figure class="map">
+            <svg id="map" viewBox="0 0 360 138" role="img" aria-label="World map showing where cards are being used">
+                <path id="land" d=""/>
+                <g id="routes"></g>
+                <g id="pings"></g>
+            </svg>
+        </figure>
+    </div>
+</div>
+
+<main class="wrap">
+    <dl class="stats" aria-label="The last 24 hours">
+        <div><dt>Payments checked</dt><dd id="checked">0</dd></div>
+        <div><dt>A bit unusual</dt><dd id="watched">0</dd></div>
+        <div><dt>Alerts raised</dt><dd id="alerted">0</dd></div>
+        <div><dt>Money in alerts</dt><dd id="alertedMoney">$0</dd></div>
+    </dl>
+
+    <section id="alerts" class="casework">
+        <div>
+            <h2>Told on</h2>
+            <ol class="alert-list" id="alertList"></ol>
+            <p class="empty" id="noAlerts">Nobody yet. The first alert usually turns up within half a minute.</p>
+        </div>
+        <article class="case" id="case" aria-label="Alert details" hidden>
+            <header>
+                <h3 id="caseTitle"></h3>
+                <p id="caseMeta"></p>
+            </header>
+            <div class="score">
+                <strong id="caseScore"></strong>
+                <div class="score-track" id="scoreTrack"></div>
+                <span class="threshold">Alerts start at 60</span>
+            </div>
+            <h4>Why Tattle spoke up</h4>
+            <ul class="reasons" id="caseReasons"></ul>
+            <h4>What it saw</h4>
+            <ol class="evidence" id="caseEvidence"></ol>
+        </article>
+    </section>
+
+    <section>
+        <h2>Every payment, as it lands</h2>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>Time</th><th>Card</th><th>Where</th><th class="number">Amount</th><th>Verdict</th></tr></thead>
+                <tbody id="feed"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="rules">
+        <h2>How it decides</h2>
+        <p class="lead">Each rule adds points. At 60, Tattle raises an alert. One odd thing on its own is usually just life, so only impossible travel gets there alone.</p>
+        <div class="rules" id="ruleList">
+            <div data-rule="IMPOSSIBLE_TRAVEL"><b>70</b><h3>Impossible travel</h3><p>Used in two places faster than a passenger jet could get between them.</p><span class="fired"></span></div>
+            <div data-rule="SPENDING_SPIKE"><b>40</b><h3>Spending spike</h3><p>At least five times what this card normally spends, and well outside its usual range.</p><span class="fired"></span></div>
+            <div data-rule="RAPID_REPEATS"><b>35</b><h3>Rapid repeats</h3><p>Five or more purchases within two minutes.</p><span class="fired"></span></div>
+        </div>
+    </section>
+
+    <section id="api">
+        <h2>API</h2>
+        <dl class="endpoints">
+            <div><dt><code>GET /api/live</code></dt><dd>Server-Sent Events named <code>transaction</code> and <code>alert</code></dd></div>
+            <div><dt><code>GET /api/alerts</code></dt><dd>The latest 20 alerts, with reasons and evidence</dd></div>
+            <div><dt><code>GET /api/transactions</code></dt><dd>The latest 25 scored payments</dd></div>
+            <div><dt><code>GET /api/stats</code></dt><dd>Totals for the last 24 hours</dd></div>
+            <div><dt><code>POST /api/scenarios/{name}</code></dt><dd><code>TWO_PLACES</code>, <code>CARD_TESTING</code> or <code>BIG_PURCHASE</code></dd></div>
+            <div><dt><code>GET /api/health</code></dt><dd>Checks the app and its database</dd></div>
+        </dl>
+    </section>
+</main>
+
+<footer class="wrap">
+    <p>Built by Tayla Rechichi with Java, Spring Boot and MongoDB. Every person, shop and payment here is made up.</p>
+</footer>
+
+<script src="/land.js"></script>
+<script src="/tattle.js"></script>
+</body>
+</html>
