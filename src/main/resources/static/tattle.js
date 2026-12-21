@@ -124,11 +124,46 @@ function drawRoute(alert) {
     // Lift the curve in proportion to its length, but never off the top of the map
     const peak = Math.max(4, Math.min(from.y, to.y) - Math.abs(to.x - from.x) * 0.22);
     const path = `M${from.x} ${from.y} Q${(from.x + to.x) / 2} ${peak} ${to.x} ${to.y}`;
+    const route = svgElement('path', { class: 'route', d: path, pathLength: 1 });
     byId('routes').append(
-        svgElement('path', { class: 'route', d: path, pathLength: 1 }),
+        route,
         svgElement('circle', { class: 'ping', cx: from.x, cy: from.y, r: 2.4, 'data-level': 'ALERT' }),
         svgElement('circle', { class: 'ping', cx: to.x, cy: to.y, r: 2.4, 'data-level': 'ALERT' }),
     );
+    flyAlong(route);
+}
+
+/** Sends a little card along the route, to show the trip it would have had to make. */
+function flyAlong(route) {
+    if (prefersStillness.matches) {
+        return;
+    }
+    const flyer = svgElement('g', { class: 'flyer' });
+    flyer.append(
+        svgElement('rect', { x: -5, y: -3.2, width: 10, height: 6.4, rx: 1.2 }),
+        svgElement('rect', { class: 'stripe', x: -5, y: -1.7, width: 10, height: 1.5 }),
+    );
+    byId('routes').append(flyer);
+
+    const length = route.getTotalLength();
+    const flightMs = 1600;
+    const startedAt = performance.now();
+    const step = (now) => {
+        // A newer route replaces this one, so the old flight simply stops
+        if (!route.isConnected) {
+            return;
+        }
+        const progress = Math.min(1, Math.max(0, (now - startedAt) / flightMs));
+        const eased = progress < 0.5 ? 2 * progress ** 2 : 1 - (-2 * progress + 2) ** 2 / 2;
+        const here = route.getPointAtLength(length * eased);
+        flyer.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${Math.sin(progress * Math.PI * 4) * 12})`);
+        if (progress < 1) {
+            requestAnimationFrame(step);
+        } else {
+            flyer.remove();
+        }
+    };
+    requestAnimationFrame(step);
 }
 
 /* Alerts */

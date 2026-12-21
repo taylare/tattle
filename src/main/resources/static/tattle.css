@@ -76,7 +76,7 @@ button:disabled { opacity: .55; cursor: default; }
 .ping[data-level=WATCH] { fill: #f0a9dc; }
 .ping[data-level=ALERT] { fill: var(--pink); }
 .ping-ring[data-level=ALERT] { stroke: var(--pink); stroke-width: 1.2; }
-.route { fill: none; stroke: var(--pink); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s ease-out forwards; }
+.route { fill: none; stroke: var(--pink); stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-in-out forwards; }
 @keyframes ring { from { transform: scale(.4); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
@@ -189,3 +189,5 @@ footer { padding-block: 3rem 2.5rem; color: var(--muted); }
 button { transition: background-color .15s, transform .15s, box-shadow .15s; }
 .scenarios button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(0 0 0 / .25); }
 button:active:not(:disabled) { transform: scale(.97); }
+.flyer rect { fill: #fff; }
+.flyer .stripe { fill: var(--pink); }
