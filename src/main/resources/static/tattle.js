@@ -18,6 +18,8 @@ const prefersStillness = window.matchMedia('(prefers-reduced-motion: reduce)');
 const state = {
     alerts: [],
     selectedId: null,
+    // The alert that just arrived, so only it slides into the list
+    arrivedId: null,
     // Once a visitor opens an alert themselves, new ones must not pull it away while they read
     visitorChose: false,
     liveConnection: null,
@@ -192,13 +194,14 @@ function renderAlertList() {
             state.visitorChose = true;
             selectAlert(alert);
         });
-        const item = element('li');
+        const item = element('li', undefined, alert.id === state.arrivedId ? { class: 'arrived' } : {});
         item.append(button);
         return item;
     }));
 }
 
 function selectAlert(alert) {
+    const isDifferent = state.selectedId !== alert.id;
     state.selectedId = alert.id;
     renderAlertList();
     drawRoute(alert);
@@ -206,7 +209,11 @@ function selectAlert(alert) {
     byId('case').hidden = false;
     byId('caseTitle').textContent = `${money(alert.amountCents)} at ${alert.merchant}`;
     byId('caseMeta').textContent = `${alert.cardholder}, ${alert.cardId}, ${alert.place ? alert.place.city : 'online'}`;
-    byId('caseScore').textContent = alert.riskScore;
+    if (isDifferent) {
+        byId('caseScore').dataset.value = 0;
+        replay(byId('case'), 'opened');
+    }
+    countTo(byId('caseScore'), alert.riskScore, String);
 
     byId('scoreTrack').replaceChildren(...alert.reasons.map((reason) => {
         const bar = element('span', undefined, { 'data-rule': reason.rule });
@@ -245,12 +252,15 @@ function receiveAlert(alert) {
         return;
     }
     state.alerts = [alert, ...state.alerts].slice(0, MAX_ALERTS);
+    state.arrivedId = alert.id;
     setHeadline(headlineFor(alert));
     if (state.visitorChose) {
         renderAlertList();
     } else {
         selectAlert(alert);
     }
+    // Forgotten straight away, so later redraws of the list stay still
+    state.arrivedId = null;
     refreshStatsSoon();
 }
 

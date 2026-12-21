@@ -247,3 +247,19 @@ button:active:not(:disabled) { transform: scale(.97); }
 .scenarios button.busy { opacity: 1; background: linear-gradient(100deg, #fff 30%, var(--alert-tint) 50%, #fff 70%) 0 0 / 250% 100%; animation: shimmer 1s linear infinite; }
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
 @media (max-width: 860px) { .map { min-height: 29rem; } }
+
+/* Arrivals: only what is new moves */
+.alert-list .arrived { animation: slide-in .5s cubic-bezier(.2, 1.2, .4, 1); }
+@keyframes slide-in { from { opacity: 0; transform: translateX(-2rem); } }
+.case.opened .score-track span { transform-origin: left; animation: grow .7s cubic-bezier(.2, .8, .2, 1) both; }
+.case.opened .score-track span + span { animation-delay: .2s; }
+@keyframes grow { from { transform: scaleX(0); } }
+.case.opened :is(.reasons li, .evidence li) { animation: rise .4s ease-out both; }
+.case.opened li:nth-child(2) { animation-delay: .08s; }
+.case.opened li:nth-child(3) { animation-delay: .16s; }
+.case.opened li:nth-child(4) { animation-delay: .24s; }
+.case.opened li:nth-child(5) { animation-delay: .32s; }
+.case.opened li:nth-child(n+6) { animation-delay: .4s; }
+@keyframes rise { from { opacity: 0; transform: translateY(.6rem); } }
+.verdict[data-level=ALERT] { animation: flash .9s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 0 var(--pink); } to { box-shadow: 0 0 0 12px transparent; } }
