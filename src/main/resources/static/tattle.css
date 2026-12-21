@@ -263,3 +263,5 @@ button:active:not(:disabled) { transform: scale(.97); }
 @keyframes rise { from { opacity: 0; transform: translateY(.6rem); } }
 .verdict[data-level=ALERT] { animation: flash .9s ease-out; }
 @keyframes flash { from { box-shadow: 0 0 0 0 var(--pink); } to { box-shadow: 0 0 0 12px transparent; } }
+.brand:hover .mascot { animation: wiggle .5s; }
+@keyframes wiggle { 30% { transform: rotate(-12deg); } 70% { transform: rotate(9deg); } }

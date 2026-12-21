@@ -410,3 +410,16 @@ document.addEventListener('visibilitychange', () => (document.hidden ? disconnec
 if (!document.hidden) {
     connect();
 }
+
+/* The mascot keeps an eye on the pointer */
+
+const headerPupils = document.querySelector('.brand .pupils');
+
+window.addEventListener('pointermove', (event) => {
+    if (prefersStillness.matches) {
+        return;
+    }
+    const box = headerPupils.ownerSVGElement.getBoundingClientRect();
+    const angle = Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2);
+    headerPupils.style.transform = `translate(${Math.cos(angle) * 3}px, ${Math.sin(angle) * 3}px)`;
+}, { passive: true });
