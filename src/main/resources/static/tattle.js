@@ -253,7 +253,10 @@ function receiveAlert(alert) {
     }
     state.alerts = [alert, ...state.alerts].slice(0, MAX_ALERTS);
     state.arrivedId = alert.id;
-    setHeadline(headlineFor(alert));
+    // Not while a scenario is still being checked, or the headline would give away the ending
+    if (!isRevealing()) {
+        setHeadline(headlineFor(alert));
+    }
     if (state.visitorChose) {
         renderAlertList();
     } else {
@@ -391,7 +394,20 @@ async function playScenario(button) {
     }
 }
 
-/** Redraws the newest route once nothing is covering the map. */
+const isRevealing = () => !byId('reveal').hidden && byId('reveal').dataset.stage !== 'done';
+
+/** Puts the visitor's own alert on screen and keeps it there, so a simulated one cannot replace it. */
+function showResult(result) {
+    // An alert shares its id with the transaction that raised it
+    const alert = state.alerts.find((known) => known.id === result.id);
+    if (alert) {
+        state.visitorChose = true;
+        setHeadline(headlineFor(alert));
+        selectAlert(alert);
+    }
+}
+
+/** Redraws the selected route once nothing is covering the map. */
 function replayRoute() {
     const shown = state.alerts.find((alert) => alert.id === state.selectedId);
     if (shown) {

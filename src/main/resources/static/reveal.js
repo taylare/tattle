@@ -82,6 +82,7 @@ async function playVerdict(run, result) {
         ? `${result.cardholder}'s card scored ${result.riskScore}. Tattle told on it.`
         : `It scored ${result.riskScore}. Odd, but people do buy sofas.`;
     if (caught) {
+        showResult(result);
         burstConfetti(reveal.stamp);
     }
 }
