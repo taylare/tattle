@@ -1,0 +1,28 @@
+# systemd unit for running Tattle on a small server
+[Unit]
+Description=Tattle fraud scoring demo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# A throwaway user with no login and no write access
+DynamicUser=yes
+# Holds MONGODB_URI, which contains a password and must stay out of the repository
+EnvironmentFile=/etc/tattle.env
+# Only Apache can reach the app. 8080 is Pigeon Post and 8081 is Roost
+Environment=SERVER_ADDRESS=127.0.0.1
+Environment=SERVER_PORT=8082
+# Every part of Java's memory has a cap. The simpler compiler trades top speed, which a demo never needs, for space
+ExecStart=/usr/bin/java -Xmx96m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:MaxMetaspaceSize=112m -XX:ReservedCodeCacheSize=48m -jar /opt/tattle/tattle.jar
+# Measured at about 190 MB with 25 viewers. Past this ceiling only Tattle is restarted, not the other sites
+MemoryMax=280M
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
