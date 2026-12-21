@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: tattle
+  mongodb:
+    # Set MONGODB_URI in the environment. Never commit the real address, because it contains a password
+    uri: ${MONGODB_URI:mongodb://localhost:27017/tattle?replicaSet=rs0}
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  port: ${SERVER_PORT:8082}
+  address: ${SERVER_ADDRESS:0.0.0.0}
+  compression:
+    enabled: true
+  tomcat:
+    threads:
+      # Live viewers do not hold a thread, so a small pool is plenty and saves memory
+      max: 15
+      min-spare: 2
+
+tattle:
+  alert-threshold: 60
+  rules:
+    impossible-travel:
+      points: 70
+      max-speed-kmh: 900        # about as fast as a passenger jet
+      min-distance-km: 100      # ignores short hops, where small timing gaps look like huge speeds
+    spending-spike:
+      points: 40
+      times-usual: 5
+      deviations: 4
+      min-history: 5            # too few purchases means there is no "usual" to compare with
+    rapid-repeats:
+      points: 35
+      purchases: 5
+      window: 2m
+  retention:
+    transactions: 1d            # expired by MongoDB itself, which keeps the free tier from filling up
+    alerts: 7d
+  simulation:
+    enabled: true
+    interval: 2s
+    scenario-every: 12          # a fraud scenario plays itself after this many ordinary purchases
+    scenario-cooldown: 3s
+  live:
+    max-viewers: 40
+    heartbeat: 15s
