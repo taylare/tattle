@@ -270,3 +270,4 @@ button:active:not(:disabled) { transform: scale(.97); }
 @keyframes flash { from { box-shadow: 0 0 0 0 var(--pink); } to { box-shadow: 0 0 0 12px transparent; } }
 .brand:hover .mascot { animation: wiggle .5s; }
 @keyframes wiggle { 30% { transform: rotate(-12deg); } 70% { transform: rotate(9deg); } }
+.reveal[data-verdict=cleared] .reveal-more { display: none; }
