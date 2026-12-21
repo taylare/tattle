@@ -182,3 +182,10 @@ footer { padding-block: 3rem 2.5rem; color: var(--muted); }
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: .01ms !important; transition: none !important; }
 }
+
+/* Motion */
+#headline.swap { display: inline-block; animation: headline-in .55s cubic-bezier(.2, .8, .2, 1); }
+@keyframes headline-in { from { opacity: 0; transform: translateY(.35em); } }
+button { transition: background-color .15s, transform .15s, box-shadow .15s; }
+.scenarios button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgb(0 0 0 / .25); }
+button:active:not(:disabled) { transform: scale(.97); }

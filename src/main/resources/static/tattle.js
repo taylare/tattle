@@ -13,6 +13,7 @@ const RULE_NAMES = {
 const VERDICTS = { CLEAR: 'Fine', WATCH: 'Unusual', ALERT: 'Alert' };
 
 const byId = (id) => document.getElementById(id);
+const prefersStillness = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const state = {
     alerts: [],
@@ -56,6 +57,46 @@ async function getJson(path, options) {
         throw new Error(body.detail || 'Something went wrong. Please try again.');
     }
     return body;
+}
+
+/* Motion helpers */
+
+/** Removes and re-adds a class, so a CSS animation can play again. */
+function replay(node, className) {
+    node.classList.remove(className);
+    // Reading the width forces the browser to notice the class has gone
+    void node.getBoundingClientRect().width;
+    node.classList.add(className);
+}
+
+/** Counts from the number already showing to the new one, easing to a stop. */
+function countTo(node, target, format = (value) => value.toLocaleString('en-AU'), durationMs = 700) {
+    const from = Number(node.dataset.value || 0);
+    node.dataset.value = target;
+    cancelAnimationFrame(node.countFrame);
+    if (from === target || prefersStillness.matches || document.hidden) {
+        node.textContent = format(target);
+        return;
+    }
+    const startedAt = performance.now();
+    const step = (now) => {
+        const progress = Math.min(1, Math.max(0, (now - startedAt) / durationMs));
+        const eased = 1 - (1 - progress) ** 3;
+        node.textContent = format(Math.round(from + (target - from) * eased));
+        if (progress < 1) {
+            node.countFrame = requestAnimationFrame(step);
+        }
+    };
+    node.countFrame = requestAnimationFrame(step);
+}
+
+/** Changes the headline with a quick slide, only when the words are actually new. */
+function setHeadline(text) {
+    const headline = byId('headline');
+    if (headline.textContent !== text) {
+        headline.textContent = text;
+        replay(headline, 'swap');
+    }
 }
 
 /* Map */
@@ -169,7 +210,7 @@ function receiveAlert(alert) {
         return;
     }
     state.alerts = [alert, ...state.alerts].slice(0, MAX_ALERTS);
-    byId('headline').textContent = headlineFor(alert);
+    setHeadline(headlineFor(alert));
     if (state.visitorChose) {
         renderAlertList();
     } else {
@@ -221,10 +262,10 @@ function refreshStatsSoon() {
 }
 
 function renderStats(stats) {
-    byId('checked').textContent = stats.checked.toLocaleString('en-AU');
-    byId('watched').textContent = stats.watched.toLocaleString('en-AU');
-    byId('alerted').textContent = stats.alerted.toLocaleString('en-AU');
-    byId('alertedMoney').textContent = wholeMoneyFormat.format(stats.alertedCents / 100);
+    countTo(byId('checked'), stats.checked);
+    countTo(byId('watched'), stats.watched);
+    countTo(byId('alerted'), stats.alerted);
+    countTo(byId('alertedMoney'), stats.alertedCents, (cents) => wholeMoneyFormat.format(cents / 100));
 
     document.querySelectorAll('#ruleList [data-rule]').forEach((card) => {
         const fired = stats.rulesFired.find((entry) => entry.rule === card.dataset.rule);
@@ -263,7 +304,7 @@ async function connect() {
         byId('feed').replaceChildren(...transactions.slice(0, MAX_FEED_ROWS).map((item) => feedRow(item, false)));
         renderStats(stats);
         if (state.alerts.length > 0) {
-            byId('headline').textContent = headlineFor(state.alerts[0]);
+            setHeadline(headlineFor(state.alerts[0]));
             if (!state.visitorChose) {
                 selectAlert(state.alerts[0]);
             } else {
