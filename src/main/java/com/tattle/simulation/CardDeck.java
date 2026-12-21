@@ -26,6 +26,8 @@ import org.springframework.stereotype.Component;
 class CardDeck {
 
     private static final int PRETEND_HISTORY = 30;
+    // With too few cards, each would be used so often that ordinary shopping looked like rapid repeats
+    private static final int CARDS_EACH = 5;
 
     private final CardProfileRepository cards;
     private final Deque<String> waiting = new ArrayDeque<>();
@@ -43,12 +45,14 @@ class CardDeck {
         // A fixed seed gives everyone who runs the project the same cast
         Random random = new Random(42);
         List<CardProfile> profiles = new ArrayList<>();
-        for (int i = 0; i < World.CARDHOLDERS.size(); i++) {
-            Place home = World.CITIES.get(i % World.CITIES.size());
+        for (int i = 0; i < World.CARDHOLDERS.size() * CARDS_EACH; i++) {
+            // All of one person's cards share a home city
+            int person = i % World.CARDHOLDERS.size();
+            Place home = World.CITIES.get(person);
             double averageCents = 1_800 + random.nextInt(7_000);
             // Pretends each purchase differed from the average by about 40 per cent
             double squaredDifferences = Math.pow(averageCents * 0.4, 2) * (PRETEND_HISTORY - 1);
-            profiles.add(new CardProfile("card-" + (1001 + i), World.CARDHOLDERS.get(i), home,
+            profiles.add(new CardProfile("card-" + (1001 + i), World.CARDHOLDERS.get(person), home,
                     new SpendingPattern(PRETEND_HISTORY, averageCents, squaredDifferences), (Sighting) null));
         }
         cards.saveAll(profiles);

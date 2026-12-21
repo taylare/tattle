@@ -23,10 +23,7 @@ final class World {
             new Place("Sao Paulo", "Brazil", -23.55, -46.63));
 
     static final List<String> CARDHOLDERS = List.of(
-            "Ada", "Bruno", "Chloe", "Dev", "Elena", "Felix", "Grace", "Hugo", "Imani", "Jonah",
-            "Keiko", "Liam", "Mina", "Noah", "Olive", "Pablo", "Quinn", "Rosa", "Sam", "Tara",
-            "Uma", "Viktor", "Wren", "Xander", "Yuki", "Zara", "Arlo", "Bea", "Caleb", "Daisy",
-            "Emil", "Freya", "Gus", "Hana", "Ivan", "June", "Kofi", "Lola", "Marco", "Nadia");
+            "Jye", "Lachlan", "Tracey", "Demi", "Frankie", "Courtney", "Valerie", "Joseph", "John");
 
     static final List<String> SHOPS = List.of(
             "Plum & Pantry", "Corner Crumb Bakery", "Little Fern Florist", "Moonbean Coffee",
